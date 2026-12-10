@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>popo-pekoe のアプリ一覧</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --text:#222; --sub:#666; --accent:#2b6cb0; --line:#e4e4e0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17181a; --card:#222327; --text:#eee; --sub:#aaa; --accent:#7ab3ef; --line:#33353a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  main { max-width:960px; margin:0 auto; padding:40px 20px 60px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  .lead { color:var(--sub); margin:0 0 28px; }
+  h2 { font-size:1rem; color:var(--sub); margin:32px 0 12px; font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+  a.card { display:block; padding:16px 18px; background:var(--card); border:1px solid var(--line); border-radius:12px; color:inherit; text-decoration:none; transition:border-color .15s, transform .15s; }
+  a.card:hover, a.card:focus-visible { border-color:var(--accent); transform:translateY(-2px); }
+  .name { font-weight:700; color:var(--accent); }
+  .desc { color:var(--sub); font-size:.92rem; margin-top:4px; }
+  footer { margin-top:48px; font-size:.85rem; color:var(--sub); }
+  footer a { color:var(--sub); }
+</style>
+</head>
+<body>
+<main>
+  <h1>アプリ一覧</h1>
+  <p class="lead">GitHub Pages で公開しているアプリへのリンク集です。</p>
+
+  <h2>子ども向け学習</h2>
+  <div class="grid">
+    <a class="card" href="/123abc/"><div class="name">123abc</div><div class="desc">すうじや文字認識ゲーム</div></a>
+    <a class="card" href="/su-ji/"><div class="name">su-ji</div><div class="desc">すうじの読み方、桁の学習</div></a>
+    <a class="card" href="/sansu/"><div class="name">sansu</div><div class="desc">木製ボードゲームのアプリ化。足し算学習</div></a>
+    <a class="card" href="/pronounce/"><div class="name">pronounce</div><div class="desc">子供の文字と発音の訓練</div></a>
+    <a class="card" href="/ka-ta/"><div class="name">ka-ta</div><div class="desc">子供の発語訓練</div></a>
+  </div>
+
+  <h2>ゲーム</h2>
+  <div class="grid">
+    <a class="card" href="/vs/"><div class="name">vs</div><div class="desc">タブレット専用。対戦早押しゲーム</div></a>
+    <a class="card" href="/leftright/"><div class="name">leftright</div><div class="desc">判断高速化ゲーム</div></a>
+    <a class="card" href="/cogtre-app/"><div class="name">cogtre-app</div><div class="desc">cogtre-app</div></a>
+  </div>
+
+  <h2>ツール</h2>
+  <div class="grid">
+    <a class="card" href="/5w/"><div class="name">5w</div><div class="desc">行きたいところ、食べたいもの選択アプリ</div></a>
+    <a class="card" href="/map_sharing/"><div class="name">map_sharing</div><div class="desc">建材・生コン検索マップ</div></a>
+    <a class="card" href="/llm-ocr/"><div class="name">llm-ocr</div><div class="desc">送られてくる見積書を書き換えて転送</div></a>
+  </div>
+
+  <footer><a href="https://github.com/popo-pekoe">github.com/popo-pekoe</a></footer>
+</main>
+</body>
+</html>
