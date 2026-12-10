@@ -3,56 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>popo-pekoe のアプリ一覧</title>
+<title>popo-pekoe の あそびば</title>
+<meta name="claude:search" content="幼稚園児向けの学習アプリをまとめたトップページ。スクリーンショット付きの大きなカードをタップしてアプリを選びます。右上のボタンで大人向けツールの一覧に切り替わります。水色の背景にパステルカラーのぷっくりしたカードが並ぶ、子ども向けポータルサイト。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f7f7f5; --card:#fff; --text:#222; --sub:#666; --accent:#2b6cb0; --line:#e4e4e0; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#17181a; --card:#222327; --text:#eee; --sub:#aaa; --accent:#7ab3ef; --line:#33353a; }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
-  main { max-width:960px; margin:0 auto; padding:40px 20px 60px; }
-  h1 { font-size:1.6rem; margin:0 0 4px; }
-  .lead { color:var(--sub); margin:0 0 28px; }
-  h2 { font-size:1rem; color:var(--sub); margin:32px 0 12px; font-weight:600; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
-  a.card { display:block; padding:16px 18px; background:var(--card); border:1px solid var(--line); border-radius:12px; color:inherit; text-decoration:none; transition:border-color .15s, transform .15s; }
-  a.card:hover, a.card:focus-visible { border-color:var(--accent); transform:translateY(-2px); }
-  .name { font-weight:700; color:var(--accent); }
-  .desc { color:var(--sub); font-size:.92rem; margin-top:4px; }
-  footer { margin-top:48px; font-size:.85rem; color:var(--sub); }
-  footer a { color:var(--sub); }
+/* VOICE: やさしく元気。幼稚園児が自分で選べる、おもちゃ箱のふた。
+   IDEA: アプリの中と同じ「水色のトレイに並んだぷっくりボタン」。
+   PICTURE: 各アプリのスクリーンショットそのものが主役のカード。
+   COLOUR/TYPE: 空色の地、白いトレイ、パステル5色。M PLUS Rounded 1c。
+   LAYOUT: 上に小さな見出しと「おとなのかたへ」、下にカードのグリッド。 */
+:root{color-scheme:light;--sky:#56b9dc;--sky2:#4aa8cc;--tray:#f2f9fd;--ink:#2b3a55;--sub:#5d6b82;--line:#dcebf3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Kosugi Maru",sans-serif;overflow-x:clip}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(12px,3vw,32px)}
+.tray{background:var(--tray);border:6px solid #fff;border-radius:36px;padding:clamp(16px,3vw,36px);box-shadow:0 10px 0 var(--sky2)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:clamp(16px,3vw,28px)}
+.top h1{margin:0;font-weight:800;font-size:clamp(28px,5vw,44px);line-height:1.1;display:flex;align-items:center;gap:.3em}
+.top h1 .b{font-size:.9em}
+.top p{margin:4px 0 0;color:var(--sub);font-weight:500;font-size:15px}
+.sw{font:inherit;font-weight:800;font-size:15px;color:var(--sub);background:#e4edf3;border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;text-decoration:none;box-shadow:0 4px 0 #c9d6df;white-space:nowrap}
+.sw:active{transform:translateY(3px);box-shadow:0 1px 0 #c9d6df}
+.sw:focus-visible,.card:focus-visible,.go:focus-visible{outline:4px solid #f2b84b;outline-offset:3px}
+</style>
+<div class="wrap">
+<div class="tray">
+<header class="top">
+  <div>
+    <h1 id="ttl"><span class="b" aria-hidden="true">🎈</span><span>なにで あそぶ？</span></h1>
+    <p id="lead">すきな ゲームを タッチしてね！</p>
+  </div>
+  <a class="sw" id="sw" href="#otona">おとなの かたへ</a>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(14px,2.4vw,26px);list-style:none;margin:0;padding:0}
+.card{display:flex;flex-direction:column;height:100%;text-decoration:none;background:var(--c);border-radius:28px;padding:10px;box-shadow:0 8px 0 var(--d);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 11px 0 var(--d)}
+.card:active{transform:translateY(6px);box-shadow:0 2px 0 var(--d)}
+.shot{aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#fff;border:3px solid rgba(255,255,255,.9)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.shot .ph{width:100%;height:100%;display:grid;place-items:center;font-size:56px;background:repeating-linear-gradient(45deg,#fff 0 14px,#f4f8fb 14px 28px)}
+.txt{padding:14px 10px 8px;color:#fff;flex:1;display:flex;flex-direction:column;gap:6px}
+.txt h2{margin:0;font-weight:800;font-size:clamp(21px,2.4vw,25px);line-height:1.25;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.txt p{margin:0;font-weight:500;font-size:16px;line-height:1.55;color:rgba(255,255,255,.96)}
+.tag{align-self:flex-start;margin-top:auto;background:#fff;color:var(--d);font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px}
+.c0{--c:#f2bf4a;--d:#d0892c}.c1{--c:#e98fa0;--d:#c96379}.c2{--c:#62c99b;--d:#3e9d73}.c3{--c:#8f96ec;--d:#5f63c8}.c4{--c:#c79be6;--d:#9a69bd}.c5{--c:#5db4e6;--d:#3a86b8}
+.sk .card{background:#e6eef3;box-shadow:0 8px 0 #d2dde4}
+.sk .shot{background:#eef4f8;border-color:#fff}
+.sk .ln{height:18px;border-radius:9px;background:#dbe6ec;margin:12px 10px 0}
+.sk .ln.s{width:60%}
+@media (prefers-reduced-motion:no-preference){.sk .card{animation:pulse 1.2s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.55}}}
+</style>
 <main>
-  <h1>アプリ一覧</h1>
-  <p class="lead">GitHub Pages で公開しているアプリへのリンク集です。</p>
-
-  <h2>子ども向け学習</h2>
-  <div class="grid">
-    <a class="card" href="/123abc/"><div class="name">123abc</div><div class="desc">すうじや文字認識ゲーム</div></a>
-    <a class="card" href="/su-ji/"><div class="name">su-ji</div><div class="desc">すうじの読み方、桁の学習</div></a>
-    <a class="card" href="/sansu/"><div class="name">sansu</div><div class="desc">木製ボードゲームのアプリ化。足し算学習</div></a>
-    <a class="card" href="/pronounce/"><div class="name">pronounce</div><div class="desc">子供の文字と発音の訓練</div></a>
-    <a class="card" href="/ka-ta/"><div class="name">ka-ta</div><div class="desc">子供の発語訓練</div></a>
-  </div>
-
-  <h2>ゲーム</h2>
-  <div class="grid">
-    <a class="card" href="/vs/"><div class="name">vs</div><div class="desc">タブレット専用。対戦早押しゲーム</div></a>
-    <a class="card" href="/leftright/"><div class="name">leftright</div><div class="desc">判断高速化ゲーム</div></a>
-    <a class="card" href="/cogtre-app/"><div class="name">cogtre-app</div><div class="desc">cogtre-app</div></a>
-  </div>
-
-  <h2>ツール</h2>
-  <div class="grid">
-    <a class="card" href="/5w/"><div class="name">5w</div><div class="desc">行きたいところ、食べたいもの選択アプリ</div></a>
-    <a class="card" href="/map_sharing/"><div class="name">map_sharing</div><div class="desc">建材・生コン検索マップ</div></a>
-    <a class="card" href="/llm-ocr/"><div class="name">llm-ocr</div><div class="desc">送られてくる見積書を書き換えて転送</div></a>
-  </div>
-
-  <footer><a href="https://github.com/popo-pekoe">github.com/popo-pekoe</a></footer>
+  <ul class="grid" id="list" aria-live="polite">
+    <li class="sk"><div class="card"><div class="shot"></div><div class="ln"></div><div class="ln s"></div></div></li>
+    <li class="sk"><div class="card"><div class="shot"></div><div class="ln"></div><div class="ln s"></div></div></li>
+    <li class="sk"><div class="card"><div class="shot"></div><div class="ln"></div><div class="ln s"></div></div></li>
+  </ul>
 </main>
+
+<style>
+.adult .tray{background:#fbfcfd}
+.adult .top h1{font-size:clamp(24px,4vw,34px)}
+.rows{display:grid;gap:16px;list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px}
+.row .shot{border:1px solid var(--line);border-radius:14px;aspect-ratio:16/10}
+.row h2{margin:0 0 4px;font-size:20px;line-height:1.35}
+.row p{margin:0 0 12px;color:var(--sub);font-size:15px}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:800;font-size:15px}
+.both{font-size:13px;font-weight:800;color:#3e9d73;background:#e4f6ec;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.note{margin:18px 2px 0;color:var(--sub);font-size:13px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+
+<style>
+.foot{text-align:center;padding:22px 0 6px;color:#fff;font-weight:500;font-size:14px}
+.foot a{color:#fff;font-weight:800}
+</style>
+</div>
+<footer class="foot">© popo-pekoe ・ <a href="https://github.com/popo-pekoe">GitHub</a></footer>
+</div>
+
+<script>
+{
+/* ▼ Googleスプレッドシートの「ウェブに公開」CSVのURL */
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQvQpu5tqPSijTsT6MU93QZaPDlVsstSVhD5nwLmMsTRrhh2vdkWQkHzS8vAuI33qn2-RDHC5_6MSbE/pub?gid=540098248&single=true&output=csv';
+
+/* 読み込めなかったときの予備データ（表と同じ内容） */
+const FALLBACK = [
+ ['1','123abc','すうじ タッチ！','子ども','すうじや もじを じゅんばんに タッチしよう！','https://popo-pekoe.github.io/123abc/','1A8AHRll9kf8LVa8Hww9KdCx-i5npdDZO',''],
+ ['2','su-ji','すうじの よみかた','子ども','おおきな すうじを よんでみよう。くらいの よみかたも おぼえられるよ。','https://popo-pekoe.github.io/su-ji/','1OAmAbcVlbzqmcyCSA1o_IhbWyqa3Xpht','🔊 おとがでるよ'],
+ ['3','sansu','かずあそびボード','子ども','ビーだまを おとして かずを かぞえよう。たしざんの れんしゅうだよ。','https://popo-pekoe.github.io/sansu/','1kK0vwZGgI6Xb7PbNkT51JqvlcuYgibib',''],
+ ['4','pronounce','はつおん ロードランナー','子ども','ながれてくる もじを こえに だして よもう！','https://popo-pekoe.github.io/pronounce/','1uIGbhMLppT74K6q_hRWzXHU0UIvF89C5','🎤 こえをだしてあそぶよ'],
+ ['5','ka-ta','どっちかな？ おとあてゲーム','子ども','きこえた ことばは どっちかな？ えを えらんでね。','https://popo-pekoe.github.io/ka-ta/','1PIMFnM5cOryhW4m6iFgFk6-xE3PCE-AY','🔊 おとがでるよ'],
+ ['6','vs','はやおし タッチ！','子ども','おとを きいて はやく タッチ！ ふたりで たいせんしよう。','https://popo-pekoe.github.io/vs/','1xKjkVksb7sIRz1qt_VLdXeLEx_hPUzge','👫 ふたりであそぶ／タブレットむけ'],
+ ['7','leftright','みぎかな？ ひだりかな？','子ども','「みぎ！」「ひだり！」を きいて すばやく おそう！','https://popo-pekoe.github.io/leftright/','140bhkEZtMP2QnK7CiW7aGXytZZARVLX6','🔊 おとがでるよ'],
+ ['8','cogtre-app','あたまの たいそう','子ども','おぼえる・みつける・かぞえる。10この ゲームで あたまを うごかそう！','https://popo-pekoe.github.io/cogtre-app/','13URImlL9lfRbWJbJGqbupWucBOPjqMcP',''],
+ ['9','5w','どこにいく？ なにたべる？','両方','いきたい ところや たべたい ものを えらぼう！','https://popo-pekoe.github.io/5w/','10HM06Z0nQ8eKhK25tZrYvc4iiD258yt9',''],
+ ['10','map_sharing','拠点を探す','大人','建材・生コンの拠点を地図で検索。カテゴリ・キーワード・住所で絞り込めます。','https://popo-pekoe.github.io/map_sharing/','1g1PsfZRqtmgUsHZWTrHBDsgcrvrlYSSi',''],
+ ['11','llm-ocr','AI DocuExtract','大人','見積書の画像をAIで読み取り、掛率をかけた見積書をExcel・PDFで出力します。','https://popo-pekoe.github.io/llm-ocr/','1WCIUogc_ysgvTwb7mKsTAtpgTiypp0Wm','']
+].map(r=>({order:+r[0],id:r[1],name:r[2],target:r[3],desc:r[4],url:r[5],img:r[6],tag:r[7]}));
+
+/* プレビュー用の埋め込み画像（GitHub版では空） */
+const LOCAL_IMG = window.__POPO_IMG__ || {};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function parseCSV(text){
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ row.push(cell); cell=''; }
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=ch;
+  }
+  if(cell!==''||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(c=>c.trim()!==''));
+}
+
+function toApps(rows){
+  const h=rows[0].map(s=>s.trim());
+  const col=n=>h.indexOf(n);
+  const g=(r,n)=>{const i=col(n);return i<0?'':(r[i]||'').trim();};
+  return rows.slice(1).map((r,i)=>({
+    order: parseFloat(g(r,'表示順')) || i+1,
+    id: g(r,'ID'), name: g(r,'アプリ名'), target: g(r,'対象'),
+    desc: g(r,'説明'), url: g(r,'URL'), tag: g(r,'印'),
+    img: g(r,'画像URL') || g(r,'画像')
+  })).filter(a=>a.name && a.url);
+}
+
+/* ドライブの共有リンク・ID・ファイル名を表示できる画像URLにそろえる */
+function imgSrc(a){
+  if(LOCAL_IMG[a.id]) return LOCAL_IMG[a.id];
+  const v=a.img; if(!v) return '';
+  const m=v.match(/\/d\/([\w-]{20,})/)||v.match(/[?&]id=([\w-]{20,})/);
+  if(m) return 'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w800';
+  if(/^https?:\/\//.test(v)) return v;
+  if(/^[\w-]{25,}$/.test(v)) return 'https://drive.google.com/thumbnail?id='+v+'&sz=w800';
+  return 'images/'+v;
+}
+
+const isKid=a=>/子|両/.test(a.target);
+const isAdult=a=>/大人|おとな|両/.test(a.target);
+
+const shot=(a,alt)=>{const s=imgSrc(a);return '<div class="shot">'+(s?'<img src="'+esc(s)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph\',textContent:\'🎈\'}))">':'<div class="ph">🎈</div>')+'</div>';};
+
+function renderKids(apps){
+  const list=apps.filter(isKid);
+  return '<ul class="grid">'+list.map((a,i)=>'<li><a class="card c'+(i%6)+'" href="'+esc(a.url)+'">'+
+    shot(a,a.name+' の がめん')+
+    '<div class="txt"><h2>'+esc(a.name)+'</h2><p>'+esc(a.desc)+'</p>'+
+    (a.tag?'<span class="tag">'+esc(a.tag)+'</span>':'')+'</div></a></li>').join('')+'</ul>';
+}
+
+function renderAdults(apps){
+  const list=apps.filter(isAdult);
+  return '<ul class="rows">'+list.map(a=>'<li class="row">'+shot(a,a.name+'の画面')+
+    '<div><h2>'+esc(a.name)+(/両/.test(a.target)?'<span class="both">お子さまとも使えます</span>':'')+'</h2>'+
+    '<p>'+esc(a.desc)+'</p><a class="go" href="'+esc(a.url)+'">ひらく</a></div></li>').join('')+'</ul>'+
+    '<p class="note">業務・暮らしで使うツールです。お子さま向けのアプリは「こどもの ページへ」からどうぞ。</p>';
+}
+
+let APPS=null;
+const $=id=>document.getElementById(id);
+
+function view(){
+  const adult=location.hash==='#otona';
+  document.body.classList.toggle('adult',adult);
+  $('ttl').innerHTML=adult?'<span>おとな向けツール</span>':'<span class="b" aria-hidden="true">🎈</span><span>なにで あそぶ？</span>';
+  $('lead').textContent=adult?'保護者の方・大人向けのツールです。':'すきな ゲームを タッチしてね！';
+  $('sw').textContent=adult?'こどもの ページへ':'おとなの かたへ';
+  $('sw').href=adult?'#':'#otona';
+  document.title=adult?'おとな向けツール | popo-pekoe':'popo-pekoe の あそびば';
+  if(APPS) $('list').outerHTML='<div id="list">'+(adult?renderAdults(APPS):renderKids(APPS))+'</div>';
+}
+
+async function load(){
+  try{
+    const res=await fetch(CSV_URL,{cache:'no-store'});
+    if(!res.ok) throw new Error(res.status);
+    const apps=toApps(parseCSV(await res.text()));
+    if(!apps.length) throw new Error('empty');
+    APPS=apps;
+  }catch(e){ APPS=FALLBACK; }
+  APPS.sort((a,b)=>a.order-b.order);
+  view();
+}
+
+window.addEventListener('hashchange',()=>{view();window.scrollTo(0,0);});
+view();
+load();
+}
+</script>
 </body>
 </html>
