@@ -212,7 +212,11 @@ function toSrc(v,size){
 function imgSrc(a){ return LOCAL_IMG[a.id] || toSrc(a.img,'w800'); }
 /* 詳細で見せる画像（1枚目・2枚目）。大きめのサイズで読む */
 function bigImgs(a){
-  return [LOCAL_IMG[a.id] || toSrc(a.img,'w1600'), LOCAL_IMG[a.id+'_2'] || toSrc(a.img2,'w1600')].filter(Boolean);
+  /* fb: 大きいサイズが読めないときに使う小さいサイズ */
+  return [
+    {src:LOCAL_IMG[a.id] || toSrc(a.img,'w1600'), fb:toSrc(a.img,'w800')},
+    {src:LOCAL_IMG[a.id+'_2'] || toSrc(a.img2,'w1600'), fb:toSrc(a.img2,'w800')}
+  ].filter(x=>x.src);
 }
 
 const isKid=a=>/子|両/.test(a.target);
@@ -270,6 +274,25 @@ async function load(){
 /* ── 詳細ダイアログ ── */
 const dlg=$('dlg');
 let gi=0, gn=0;
+/* 画像・矢印・点をつくる。読めない画像は小さいサイズで読み直し、
+   それでもだめなら外して残りで作り直す（表示中の画像が消えて空になるのを防ぐ） */
+function renderGal(list, alt, start){
+  gn=list.length; gi=Math.min(start,Math.max(gn-1,0));
+  const g=$('gal');
+  g.innerHTML=gn
+    ? list.map((x,j)=>'<img src="'+esc(x.src)+'" alt="'+esc(alt)+(j+1)+'" class="'+(j===gi?'on':'')+'">').join('')+
+      (gn>1?'<button class="nav p" type="button" aria-label="まえの がぞう">‹</button><button class="nav n" type="button" aria-label="つぎの がぞう">›</button>'+
+        '<div class="dots">'+list.map((_,j)=>'<button type="button" aria-label="'+(j+1)+'まいめ" aria-current="'+(j===gi)+'" data-g="'+j+'"></button>').join('')+'</div>':'')
+    : '<div class="ph">🎈</div>';
+  g.querySelectorAll('img').forEach((im,j)=>{
+    im.addEventListener('error',()=>{
+      if(!im.isConnected) return;
+      const x=list[j];
+      if(x.fb && x.fb!==x.src){ x.src=x.fb; im.src=x.fb; return; }
+      renderGal(list.filter((_,k)=>k!==j), alt, j<gi?gi-1:gi);
+    });
+  });
+}
 function showImg(k){
   if(!gn) return;
   gi=(k+gn)%gn;
@@ -280,12 +303,7 @@ function openDetail(i,c){
   const a=CUR[i]; if(!a) return;
   const adult=document.body.classList.contains('adult');
   dlg.className='dlg'+(c!=null?' c'+c:'');
-  const imgs=bigImgs(a); gn=imgs.length; gi=0;
-  $('gal').innerHTML=gn
-    ? imgs.map((s,j)=>'<img src="'+esc(s)+'" alt="'+esc(a.name)+(adult?' の画面 ':' の がめん ')+(j+1)+'" class="'+(j?'':'on')+'" onerror="this.remove()">').join('')+
-      (gn>1?'<button class="nav p" type="button" aria-label="まえの がぞう">‹</button><button class="nav n" type="button" aria-label="つぎの がぞう">›</button>'+
-        '<div class="dots">'+imgs.map((_,j)=>'<button type="button" aria-label="'+(j+1)+'まいめ" aria-current="'+(j===0)+'" data-g="'+j+'"></button>').join('')+'</div>':'')
-    : '<div class="ph">🎈</div>';
+  renderGal(bigImgs(a), a.name+(adult?' の画面 ':' の がめん '), 0);
   $('dlgT').textContent=a.name;
   $('dlgTag').innerHTML=a.tag?'<span class="tag">'+esc(a.tag)+'</span>':'';
   $('dlgDesc').textContent=a.desc;
