@@ -102,6 +102,15 @@ a{color:inherit}
 .gal{position:relative;background:#fff;border-radius:24px;overflow:hidden;aspect-ratio:16/10;max-height:52vh;width:100%;border:4px solid rgba(255,255,255,.9)}
 .gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eef4f8;opacity:0;transition:opacity .25s}
 .gal img.on{opacity:1}
+/* ズーム：タップ／クリックで拡大、ドラッグで移動、ピンチ・ホイールでも拡大縮小 */
+.gal{touch-action:none;user-select:none;-webkit-user-select:none}
+.gal img{transform-origin:0 0;will-change:transform;cursor:zoom-in;-webkit-user-drag:none}
+.gal img.anim{transition:opacity .25s,transform .25s}
+.gal.zoomed img.on{cursor:grab}
+.gal.zoomed.drag img.on{cursor:grabbing}
+.gal .zh{position:absolute;top:10px;right:10px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--d,#3a86b8);font-weight:800;font-size:14px;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.12);transition:opacity .2s}
+.gal.zoomed .zh{opacity:0}
+.gal.zoomed .dots,.gal.zoomed .nav{opacity:.35}
 .gal .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:80px;background:repeating-linear-gradient(45deg,#fff 0 14px,#f4f8fb 14px 28px)}
 .nav{position:absolute;top:50%;translate:0 -50%;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--d,#3a86b8);font:800 26px/1 sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
 .nav.p{left:12px}.nav.n{right:12px}
@@ -279,8 +288,11 @@ let gi=0, gn=0;
 function renderGal(list, alt, start){
   gn=list.length; gi=Math.min(start,Math.max(gn-1,0));
   const g=$('gal');
+  const adult=document.body.classList.contains('adult');
+  resetZoom();
   g.innerHTML=gn
-    ? list.map((x,j)=>'<img src="'+esc(x.src)+'" alt="'+esc(alt)+(j+1)+'" class="'+(j===gi?'on':'')+'">').join('')+
+    ? list.map((x,j)=>'<img src="'+esc(x.src)+'" alt="'+esc(alt)+(j+1)+'" class="'+(j===gi?'on':'')+'" draggable="false">').join('')+
+      '<span class="zh" aria-hidden="true">'+(adult?'🔍 タップで拡大':'🔍 タッチで おおきく')+'</span>'+
       (gn>1?'<button class="nav p" type="button" aria-label="まえの がぞう">‹</button><button class="nav n" type="button" aria-label="つぎの がぞう">›</button>'+
         '<div class="dots">'+list.map((_,j)=>'<button type="button" aria-label="'+(j+1)+'まいめ" aria-current="'+(j===gi)+'" data-g="'+j+'"></button>').join('')+'</div>':'')
     : '<div class="ph">🎈</div>';
@@ -295,6 +307,7 @@ function renderGal(list, alt, start){
 }
 function showImg(k){
   if(!gn) return;
+  resetZoom();
   gi=(k+gn)%gn;
   $('gal').querySelectorAll('img').forEach((im,j)=>im.classList.toggle('on',j===gi));
   $('gal').querySelectorAll('.dots button').forEach((b,j)=>b.setAttribute('aria-current',j===gi));
@@ -324,10 +337,88 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('[data-g]')) showImg(+e.target.closest('[data-g]').dataset.g);
 });
 dlg.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') showImg(gi-1); if(e.key==='ArrowRight') showImg(gi+1); });
-/* スワイプで画像を切りかえ */
-let sx=null;
-$('gal').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
-$('gal').addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>40) showImg(gi+(dx<0?1:-1)); sx=null; });
+/* ── ズーム・ドラッグ・ピンチ・スワイプ ──
+   タップ（クリック）でその場所を2.5倍に、もう一度で元に戻す。
+   拡大中はドラッグで移動。ピンチ・ホイールで1〜5倍。拡大していないときの横スワイプで画像を切りかえ */
+const gal=$('gal');
+const ZMAX=5, ZTAP=2.5;
+let z=1, tx=0, ty=0;
+const curImg=()=>gal.querySelector('img.on');
+function clampT(){
+  const W=gal.clientWidth, H=gal.clientHeight;
+  tx=Math.min(0,Math.max(W-W*z,tx)); ty=Math.min(0,Math.max(H-H*z,ty));
+}
+function applyZ(anim){
+  const im=curImg(); if(!im) return;
+  if(z<=1.01){ z=1; tx=0; ty=0; }
+  clampT();
+  im.classList.toggle('anim',!!anim);
+  im.style.transform=z===1?'':'translate('+tx+'px,'+ty+'px) scale('+z+')';
+  gal.classList.toggle('zoomed',z>1);
+}
+function resetZoom(){
+  z=1; tx=0; ty=0;
+  gal.querySelectorAll('img').forEach(im=>{ im.style.transform=''; im.classList.remove('anim'); });
+  gal.classList.remove('zoomed','drag');
+}
+/* 点c（枠内の座標）を動かさずに倍率をnzへ */
+function zoomAt(cx,cy,nz,anim){
+  nz=Math.min(ZMAX,Math.max(1,nz));
+  tx=cx-(cx-tx)*nz/z; ty=cy-(cy-ty)*nz/z; z=nz;
+  applyZ(anim);
+}
+const rel=e=>{const r=gal.getBoundingClientRect();return {x:e.clientX-r.left-gal.clientLeft,y:e.clientY-r.top-gal.clientTop};};
+const pts=new Map();
+let g0=null; /* ジェスチャー開始時の状態 */
+function startGesture(){
+  const p=[...pts.values()];
+  g0={z,tx,ty,p0:p[0],moved:g0?g0.moved:false,pinch:p.length>1};
+  if(p.length>1){ g0.d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1; g0.m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2}; }
+}
+gal.addEventListener('pointerdown',e=>{
+  if(e.button>0 || e.target.closest('button') || !curImg()) return;
+  try{ gal.setPointerCapture(e.pointerId); }catch(_){}
+  pts.set(e.pointerId,rel(e));
+  if(pts.size===1) g0=null;
+  startGesture();
+});
+gal.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId,rel(e));
+  const p=[...pts.values()];
+  if(p.length>1){
+    const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y), m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+    const nz=Math.min(ZMAX,Math.max(1,g0.z*d/g0.d));
+    z=nz; tx=m.x-(g0.m.x-g0.tx)*nz/g0.z; ty=m.y-(g0.m.y-g0.ty)*nz/g0.z;
+    g0.moved=true; applyZ(false); return;
+  }
+  const dx=p[0].x-g0.p0.x, dy=p[0].y-g0.p0.y;
+  if(Math.hypot(dx,dy)>6) g0.moved=true;
+  if(z>1 && g0.moved){ gal.classList.add('drag'); tx=g0.tx+dx; ty=g0.ty+dy; applyZ(false); }
+});
+function endPointer(e){
+  if(!pts.has(e.pointerId)) return;
+  const last=pts.get(e.pointerId);
+  pts.delete(e.pointerId);
+  gal.classList.remove('drag');
+  if(pts.size){ startGesture(); return; } /* ピンチの指が1本残った：そこからドラッグを続ける */
+  if(e.type==='pointercancel' || !g0) return;
+  if(!g0.moved){ /* タップ：拡大／元に戻す */
+    if(z>1){ z=1; applyZ(true); } else zoomAt(last.x,last.y,ZTAP,true);
+  }else if(!g0.pinch && z===1 && gn>1){ /* 拡大していない横スワイプ */
+    const dx=last.x-g0.p0.x, dy=last.y-g0.p0.y;
+    if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) showImg(gi+(dx<0?1:-1));
+  }
+  g0=null;
+}
+gal.addEventListener('pointerup',endPointer);
+gal.addEventListener('pointercancel',endPointer);
+gal.addEventListener('wheel',e=>{
+  if(!curImg()) return;
+  e.preventDefault();
+  const p=rel(e); zoomAt(p.x,p.y,z*Math.exp(-e.deltaY*0.002),false);
+},{passive:false});
+dlg.addEventListener('close',resetZoom);
 
 window.addEventListener('hashchange',()=>{ if(dlg.open) dlg.close(); view();window.scrollTo(0,0);});
 view();
