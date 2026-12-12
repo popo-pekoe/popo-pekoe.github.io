@@ -48,14 +48,21 @@ a{color:inherit}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(14px,2.4vw,26px);list-style:none;margin:0;padding:0}
 .card{display:flex;flex-direction:column;height:100%;text-decoration:none;background:var(--c);border-radius:28px;padding:10px;box-shadow:0 8px 0 var(--d);transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);box-shadow:0 11px 0 var(--d)}
-.card:active{transform:translateY(6px);box-shadow:0 2px 0 var(--d)}
+.shotlink{display:block;border-radius:20px;transition:transform .12s}
+.shotlink:active{transform:scale(.97)}
+.shotlink:focus-visible,.btn:focus-visible,.dlg button:focus-visible,.dlg a:focus-visible{outline:4px solid #f2b84b;outline-offset:3px}
+.acts{display:flex;gap:10px;margin-top:auto;padding-top:8px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:48px;border-radius:999px;font:inherit;font-weight:800;font-size:17px;text-decoration:none;cursor:pointer;transition:transform .1s,box-shadow .1s}
+.btn.play{background:#fff;color:var(--d);border:0;box-shadow:0 4px 0 rgba(0,0,0,.14)}
+.btn.more{background:rgba(255,255,255,.22);color:#fff;border:3px solid rgba(255,255,255,.85)}
+.btn:active{transform:translateY(3px);box-shadow:none}
 .shot{aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#fff;border:3px solid rgba(255,255,255,.9)}
 .shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .shot .ph{width:100%;height:100%;display:grid;place-items:center;font-size:56px;background:repeating-linear-gradient(45deg,#fff 0 14px,#f4f8fb 14px 28px)}
 .txt{padding:14px 10px 8px;color:#fff;flex:1;display:flex;flex-direction:column;gap:6px}
 .txt h2{margin:0;font-weight:800;font-size:clamp(21px,2.4vw,25px);line-height:1.25;text-shadow:0 2px 0 rgba(0,0,0,.12)}
 .txt p{margin:0;font-weight:500;font-size:16px;line-height:1.55;color:rgba(255,255,255,.96)}
-.tag{align-self:flex-start;margin-top:auto;background:#fff;color:var(--d);font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px}
+.tag{align-self:flex-start;background:#fff;color:var(--d);font-weight:800;font-size:14px;border-radius:999px;padding:4px 12px}
 .c0{--c:#f2bf4a;--d:#d0892c}.c1{--c:#e98fa0;--d:#c96379}.c2{--c:#62c99b;--d:#3e9d73}.c3{--c:#8f96ec;--d:#5f63c8}.c4{--c:#c79be6;--d:#9a69bd}.c5{--c:#5db4e6;--d:#3a86b8}
 .sk .card{background:#e6eef3;box-shadow:0 8px 0 #d2dde4}
 .sk .shot{background:#eef4f8;border-color:#fff}
@@ -80,10 +87,57 @@ a{color:inherit}
 .row h2{margin:0 0 4px;font-size:20px;line-height:1.35}
 .row p{margin:0 0 12px;color:var(--sub);font-size:15px}
 .go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:800;font-size:15px}
+.go.sub{background:#fff;color:var(--ink);border:2px solid var(--line);font:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-left:8px}
+.row .shotlink{border-radius:14px}
 .both{font-size:13px;font-weight:800;color:#3e9d73;background:#e4f6ec;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .note{margin:18px 2px 0;color:var(--sub);font-size:13px}
 @media(max-width:600px){.row{grid-template-columns:1fr}}
 </style>
+
+<style>
+/* 詳細ダイアログ */
+.dlg{border:0;padding:0;border-radius:32px;width:min(960px,94vw);max-height:94vh;overflow:auto;background:var(--c,#5db4e6);color:var(--ink);box-shadow:0 12px 0 var(--d,#3a86b8)}
+.dlg::backdrop{background:rgba(25,55,80,.6)}
+.dlg .in{padding:12px}
+.gal{position:relative;background:#fff;border-radius:24px;overflow:hidden;aspect-ratio:16/10;max-height:52vh;width:100%;border:4px solid rgba(255,255,255,.9)}
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eef4f8;opacity:0;transition:opacity .25s}
+.gal img.on{opacity:1}
+.gal .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:80px;background:repeating-linear-gradient(45deg,#fff 0 14px,#f4f8fb 14px 28px)}
+.nav{position:absolute;top:50%;translate:0 -50%;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--d,#3a86b8);font:800 26px/1 sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.nav.p{left:12px}.nav.n{right:12px}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:10px}
+.dots button{width:16px;height:16px;padding:0;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.25);cursor:pointer}
+.dots button[aria-current="true"]{background:var(--d,#3a86b8)}
+.dlg .body{background:#fff;border-radius:24px;margin-top:12px;padding:clamp(18px,3vw,30px)}
+.dlg h2{margin:0 0 8px;font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1.25}
+.dlg .tag{background:var(--c,#5db4e6);color:#fff;display:inline-block;margin-bottom:12px}
+.dlg .lead2{margin:0 0 12px;font-weight:800;font-size:18px;color:var(--ink)}
+.dlg .detail{margin:0;white-space:pre-line;font-size:17px;line-height:1.8;color:var(--sub)}
+.dlg .acts2{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.dlg .acts2 .btn{flex:1 1 180px;min-height:56px;font-size:19px}
+.dlg .btn.play{background:var(--c,#5db4e6);color:#fff;box-shadow:0 5px 0 var(--d,#3a86b8)}
+.dlg .btn.close{background:#e4edf3;color:var(--sub);border:0;box-shadow:0 5px 0 #c9d6df}
+.dlg .x{position:absolute;top:22px;right:22px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--ink);font:800 22px/1 sans-serif;cursor:pointer;z-index:2;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.adult .dlg{--c:#56b9dc;--d:#2b3a55;border-radius:24px;box-shadow:none;background:#fbfcfd}
+.adult .dlg .gal{border:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.dlg[open]{animation:pop .2s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}}}
+</style>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgT">
+  <div class="in" style="position:relative">
+    <button class="x" type="button" data-close aria-label="とじる">✕</button>
+    <div class="gal" id="gal"></div>
+    <div class="body">
+      <h2 id="dlgT"></h2>
+      <div id="dlgTag"></div>
+      <p class="lead2" id="dlgDesc"></p>
+      <p class="detail" id="dlgDetail"></p>
+      <div class="acts2">
+        <a class="btn play" id="dlgPlay" href="#">▶ プレイ</a>
+        <button class="btn close" type="button" data-close>とじる</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <style>
 .foot{text-align:center;padding:22px 0 6px;color:#fff;font-weight:500;font-size:14px}
@@ -111,7 +165,7 @@ const FALLBACK = [
  ['9','5w','どこにいく？ なにたべる？','両方','いきたい ところや たべたい ものを えらぼう！','https://popo-pekoe.github.io/5w/','10HM06Z0nQ8eKhK25tZrYvc4iiD258yt9',''],
  ['10','map_sharing','拠点を探す','大人','建材・生コンの拠点を地図で検索。カテゴリ・キーワード・住所で絞り込めます。','https://popo-pekoe.github.io/map_sharing/','1g1PsfZRqtmgUsHZWTrHBDsgcrvrlYSSi',''],
  ['11','llm-ocr','AI DocuExtract','大人','見積書の画像をAIで読み取り、掛率をかけた見積書をExcel・PDFで出力します。','https://popo-pekoe.github.io/llm-ocr/','1WCIUogc_ysgvTwb7mKsTAtpgTiypp0Wm','']
-].map(r=>({order:+r[0],id:r[1],name:r[2],target:r[3],desc:r[4],url:r[5],img:r[6],tag:r[7]}));
+].map(r=>({order:+r[0],id:r[1],name:r[2],target:r[3],desc:r[4],url:r[5],img:r[6],tag:r[7],detail:'',img2:''}));
 
 /* プレビュー用の埋め込み画像（GitHub版では空） */
 const LOCAL_IMG = window.__POPO_IMG__ || {};
@@ -140,19 +194,25 @@ function toApps(rows){
     order: parseFloat(g(r,'表示順')) || i+1,
     id: g(r,'ID'), name: g(r,'アプリ名'), target: g(r,'対象'),
     desc: g(r,'説明'), url: g(r,'URL'), tag: g(r,'印'),
-    img: g(r,'画像URL') || g(r,'画像')
+    detail: g(r,'詳しい説明') || g(r,'詳細'),
+    img: g(r,'画像URL') || g(r,'画像'),
+    img2: g(r,'画像2URL') || g(r,'画像2')
   })).filter(a=>a.name && a.url);
 }
 
 /* ドライブの共有リンク・ID・ファイル名を表示できる画像URLにそろえる */
-function imgSrc(a){
-  if(LOCAL_IMG[a.id]) return LOCAL_IMG[a.id];
-  const v=a.img; if(!v) return '';
+function toSrc(v,size){
+  if(!v) return '';
   const m=v.match(/\/d\/([\w-]{20,})/)||v.match(/[?&]id=([\w-]{20,})/);
-  if(m) return 'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w800';
+  if(m) return 'https://drive.google.com/thumbnail?id='+m[1]+'&sz='+size;
   if(/^https?:\/\//.test(v)) return v;
-  if(/^[\w-]{25,}$/.test(v)) return 'https://drive.google.com/thumbnail?id='+v+'&sz=w800';
+  if(/^[\w-]{25,}$/.test(v)) return 'https://drive.google.com/thumbnail?id='+v+'&sz='+size;
   return 'images/'+v;
+}
+function imgSrc(a){ return LOCAL_IMG[a.id] || toSrc(a.img,'w800'); }
+/* 詳細で見せる画像（1枚目・2枚目）。大きめのサイズで読む */
+function bigImgs(a){
+  return [LOCAL_IMG[a.id] || toSrc(a.img,'w1600'), LOCAL_IMG[a.id+'_2'] || toSrc(a.img2,'w1600')].filter(Boolean);
 }
 
 const isKid=a=>/子|両/.test(a.target);
@@ -160,19 +220,24 @@ const isAdult=a=>/大人|おとな|両/.test(a.target);
 
 const shot=(a,alt)=>{const s=imgSrc(a);return '<div class="shot">'+(s?'<img src="'+esc(s)+'" alt="'+esc(alt)+'" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph\',textContent:\'🎈\'}))">':'<div class="ph">🎈</div>')+'</div>';};
 
+let CUR=[];
 function renderKids(apps){
-  const list=apps.filter(isKid);
-  return '<ul class="grid">'+list.map((a,i)=>'<li><a class="card c'+(i%6)+'" href="'+esc(a.url)+'">'+
-    shot(a,a.name+' の がめん')+
+  CUR=apps.filter(isKid);
+  return '<ul class="grid">'+CUR.map((a,i)=>'<li><div class="card c'+(i%6)+'">'+
+    '<a class="shotlink" href="'+esc(a.url)+'" aria-label="'+esc(a.name)+' で あそぶ">'+shot(a,'')+'</a>'+
     '<div class="txt"><h2>'+esc(a.name)+'</h2><p>'+esc(a.desc)+'</p>'+
-    (a.tag?'<span class="tag">'+esc(a.tag)+'</span>':'')+'</div></a></li>').join('')+'</ul>';
+    (a.tag?'<span class="tag">'+esc(a.tag)+'</span>':'')+
+    '<div class="acts"><a class="btn play" href="'+esc(a.url)+'">▶ プレイ</a>'+
+    '<button class="btn more" type="button" data-i="'+i+'" data-c="'+(i%6)+'">しょうさい</button></div>'+
+    '</div></div></li>').join('')+'</ul>';
 }
 
 function renderAdults(apps){
-  const list=apps.filter(isAdult);
-  return '<ul class="rows">'+list.map(a=>'<li class="row">'+shot(a,a.name+'の画面')+
+  CUR=apps.filter(isAdult);
+  return '<ul class="rows">'+CUR.map((a,i)=>'<li class="row"><a class="shotlink" href="'+esc(a.url)+'" aria-label="'+esc(a.name)+'をひらく">'+shot(a,'')+'</a>'+
     '<div><h2>'+esc(a.name)+(/両/.test(a.target)?'<span class="both">お子さまとも使えます</span>':'')+'</h2>'+
-    '<p>'+esc(a.desc)+'</p><a class="go" href="'+esc(a.url)+'">ひらく</a></div></li>').join('')+'</ul>'+
+    '<p>'+esc(a.desc)+'</p><a class="go" href="'+esc(a.url)+'">ひらく</a>'+
+    '<button class="go sub more" type="button" data-i="'+i+'">詳細</button></div></li>').join('')+'</ul>'+
     '<p class="note">業務・暮らしで使うツールです。お子さま向けのアプリは「こどもの ページへ」からどうぞ。</p>';
 }
 
@@ -202,7 +267,51 @@ async function load(){
   view();
 }
 
-window.addEventListener('hashchange',()=>{view();window.scrollTo(0,0);});
+/* ── 詳細ダイアログ ── */
+const dlg=$('dlg');
+let gi=0, gn=0;
+function showImg(k){
+  if(!gn) return;
+  gi=(k+gn)%gn;
+  $('gal').querySelectorAll('img').forEach((im,j)=>im.classList.toggle('on',j===gi));
+  $('gal').querySelectorAll('.dots button').forEach((b,j)=>b.setAttribute('aria-current',j===gi));
+}
+function openDetail(i,c){
+  const a=CUR[i]; if(!a) return;
+  const adult=document.body.classList.contains('adult');
+  dlg.className='dlg'+(c!=null?' c'+c:'');
+  const imgs=bigImgs(a); gn=imgs.length; gi=0;
+  $('gal').innerHTML=gn
+    ? imgs.map((s,j)=>'<img src="'+esc(s)+'" alt="'+esc(a.name)+(adult?' の画面 ':' の がめん ')+(j+1)+'" class="'+(j?'':'on')+'" onerror="this.remove()">').join('')+
+      (gn>1?'<button class="nav p" type="button" aria-label="まえの がぞう">‹</button><button class="nav n" type="button" aria-label="つぎの がぞう">›</button>'+
+        '<div class="dots">'+imgs.map((_,j)=>'<button type="button" aria-label="'+(j+1)+'まいめ" aria-current="'+(j===0)+'" data-g="'+j+'"></button>').join('')+'</div>':'')
+    : '<div class="ph">🎈</div>';
+  $('dlgT').textContent=a.name;
+  $('dlgTag').innerHTML=a.tag?'<span class="tag">'+esc(a.tag)+'</span>':'';
+  $('dlgDesc').textContent=a.desc;
+  $('dlgDetail').textContent=a.detail||'';
+  $('dlgDetail').hidden=!a.detail;
+  $('dlgPlay').href=a.url;
+  $('dlgPlay').textContent=adult?'ひらく':'▶ プレイ';
+  dlg.querySelectorAll('[data-close]').forEach(b=>{ if(b.classList.contains('btn')) b.textContent=adult?'閉じる':'とじる'; });
+  dlg.showModal();
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('.more');
+  if(m){ openDetail(+m.dataset.i, m.dataset.c ?? null); return; }
+  if(!dlg.open) return;
+  if(e.target===dlg || e.target.closest('[data-close]')) dlg.close();
+  else if(e.target.closest('.nav.p')) showImg(gi-1);
+  else if(e.target.closest('.nav.n')) showImg(gi+1);
+  else if(e.target.closest('[data-g]')) showImg(+e.target.closest('[data-g]').dataset.g);
+});
+dlg.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') showImg(gi-1); if(e.key==='ArrowRight') showImg(gi+1); });
+/* スワイプで画像を切りかえ */
+let sx=null;
+$('gal').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+$('gal').addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>40) showImg(gi+(dx<0?1:-1)); sx=null; });
+
+window.addEventListener('hashchange',()=>{ if(dlg.open) dlg.close(); view();window.scrollTo(0,0);});
 view();
 load();
 }
